@@ -1,0 +1,7 @@
+table_name,column_name,data_type,key_type,reference_table,reference_column,business_definition
+customers,customer_id,string,PK,,,Unique customer identifier
+orders,order_id,string,PK,,,Unique sales order identifier
+orders,customer_id,string,FK,customers,customer_id,Customer that placed order
+invoices,invoice_id,string,PK,,,Unique invoice identifier
+invoices,order_id,string,FK,orders,order_id,Order linked to invoice
+invoices,payment_status,string,,,Current settlement status

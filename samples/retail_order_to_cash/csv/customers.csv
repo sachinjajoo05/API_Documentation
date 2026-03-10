@@ -1,0 +1,5 @@
+customer_id,customer_name,segment,credit_limit,country,created_at
+C1001,Acme Retail Gold,Enterprise,250000,US,2024-01-12
+C1002,Sunrise Grocery,SMB,75000,AE,2024-02-08
+C1003,Metro Hypermart,Enterprise,300000,IN,2024-02-17
+C1004,Corner Mini Mart,SMB,25000,US,2024-03-01

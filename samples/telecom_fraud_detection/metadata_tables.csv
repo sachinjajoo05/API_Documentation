@@ -1,0 +1,7 @@
+table_name,column_name,data_type,key_type,reference_table,reference_column,business_definition
+subscribers,subscriber_id,string,PK,,,Unique subscriber ID
+cdr_events,event_id,string,PK,,,Unique network event ID
+cdr_events,subscriber_id,string,FK,subscribers,subscriber_id,Event owner subscriber
+alerts,alert_id,string,PK,,,Unique fraud alert ID
+alerts,subscriber_id,string,FK,subscribers,subscriber_id,Alert mapped to subscriber
+alerts,score,float,,,Model confidence score for fraud

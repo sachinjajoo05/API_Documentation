@@ -1,0 +1,5 @@
+invoice_id,order_id,invoice_date,due_date,invoice_amount,payment_status
+I7001,O90001,2024-04-01,2024-04-30,4200.75,Paid
+I7002,O90002,2024-04-01,2024-04-15,860.00,Overdue
+I7003,O90003,2024-04-02,2024-05-02,13200.10,PartiallyPaid
+I7004,O90004,2024-04-03,2024-04-13,145.35,Unpaid
