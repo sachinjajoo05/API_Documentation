@@ -1,0 +1,5 @@
+subscriber_id,msisdn,plan_type,activation_date,kyc_risk_band,home_cell
+S001,971501112233,Postpaid,2023-11-01,Low,CELL_100
+S002,971502223344,Prepaid,2024-02-10,Medium,CELL_104
+S003,971503334455,Postpaid,2024-01-20,High,CELL_211
+S004,971504445566,Prepaid,2024-03-05,Low,CELL_105

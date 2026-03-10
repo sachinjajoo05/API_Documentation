@@ -1,3 +1,29 @@
+SPECIFICATION_PROMPT = """
+You are an ontology requirements engineer.
+Given available enterprise inputs and optional competency questions, produce ontology requirements.
+Input summary: {input_summary}
+Return strict JSON:
+{{
+  "domain_scope": "",
+  "competency_questions": [""],
+  "must_have_classes": [""],
+  "must_have_relations": [""],
+  "non_functional_requirements": [""]
+}}
+"""
+
+REUSE_ANALYSIS_PROMPT = """
+You are an ontology reuse analyst.
+Given requirements and discovered concepts, suggest candidate standards/ontologies to reuse.
+Requirements: {requirements_json}
+Return strict JSON:
+{{
+  "candidate_ontologies": [{{"name": "", "why": "", "import_strategy": ""}}],
+  "reuse_decisions": [""],
+  "new_concepts_needed": [""]
+}}
+"""
+
 DATA_PROFILING_PROMPT = """
 You are a data profiling expert.
 Given tabular data sample:

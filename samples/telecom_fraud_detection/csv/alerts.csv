@@ -1,0 +1,3 @@
+alert_id,subscriber_id,alert_time,alert_type,score,status
+A9001,S003,2024-04-01T10:03:00Z,InternationalBurst,0.96,Open
+A9002,S002,2024-04-01T10:05:00Z,SimSwapSuspected,0.67,UnderReview

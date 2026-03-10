@@ -1,0 +1,15 @@
+<orderToCashConfig>
+  <entities>
+    <entity name="Customer" pk="customer_id"/>
+    <entity name="Order" pk="order_id"/>
+    <entity name="Invoice" pk="invoice_id"/>
+  </entities>
+  <relationships>
+    <relationship name="placesOrder" from="Customer" to="Order" fk="customer_id"/>
+    <relationship name="billedBy" from="Order" to="Invoice" fk="order_id"/>
+  </relationships>
+  <statusModel>
+    <status code="PendingPayment" meaning="Order confirmed but payment not yet captured"/>
+    <status code="Shipped" meaning="Order physically dispatched"/>
+  </statusModel>
+</orderToCashConfig>

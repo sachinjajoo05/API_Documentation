@@ -1,57 +1,59 @@
-# Enterprise Ontology + Knowledge Graph Pipeline (LangGraph + Azure-hosted Claude)
+# Enterprise Ontology + Knowledge Graph Pipeline (LangGraph + Azure Anthropic)
 
-This repository now provides a **modular, scalable, domain-agnostic ontology engineering solution** using Python + LangGraph.
+This is a modular Python solution for automated ontology generation and knowledge graph population from:
+- CSV tables
+- Excel metadata (PK/FK, data types, business definitions)
+- SOP documents
+- XML schema/config files
 
-## Supported Inputs
-- CSV tables (raw business data)
-- Multi-sheet Excel metadata (PK/FK, datatypes, definitions, rules)
-- SOP docs (text documents)
-- XML schemas / config files
+## Model Defaults (as requested)
+- provider: `anthropic_azure`
+- endpoint: `https://ngs-rnd-oai-resource.services.ai.azure.com/anthropic`
+- model: `claude-opus-4-6`
 
-## Agentic Architecture (one step = one agent)
-1. **Ingestion Agent**
-2. **Data Profiling Agent**
-3. **Schema Understanding Agent**
-4. **Document Semantics Agent**
-5. **Semantic Extraction Agent**
-6. **Canonicalization Agent** (critical for enterprise ontology normalization)
-7. **Ontology Design Agent**
-8. **Constraint Engineering Agent**
-9. **Instance Mapping Agent**
-10. **Ontology Validation Agent**
-11. **Reasoning Agent**
-12. **RDF/OWL Generation Agent**
-13. **Knowledge Graph Builder Agent**
-14. **Documentation Agent**
+Set API key:
 
-Validation can route back to canonicalization when human feedback is provided.
+```bash
+export AZURE_LLM_API_KEY="<your-key>"
+# or
+export ANTHROPIC_AZURE_API_KEY="<your-key>"
+```
 
 ---
 
-## Azure Model Configuration
-The pipeline defaults to the user-requested model settings:
+## 9-Phase Ontology Lifecycle Coverage
+The LangGraph pipeline implements your required lifecycle explicitly:
 
-- `provider=anthropic_azure`
-- `endpoint=https://ngs-rnd-oai-resource.services.ai.azure.com/anthropic`
-- `model_name=claude-opus-4-6`
+1. **Phase 1 - Specification** → `specification_agent`
+2. **Phase 2 - Discovery (Ontology Reuse Analysis)** → `reuse_analysis_agent`
+3. **Phase 3 - Extraction (Knowledge Acquisition)** → `ingestion_agent`, `data_profiling_agent`, `schema_understanding_agent`, `document_semantics_agent`, `semantic_extraction_agent`
+4. **Phase 4 - Alignment (Canonicalization)** → `canonicalization_agent`
+5. **Phase 5 - Design (Conceptual Modeling)** → `ontology_design_agent`
+6. **Phase 6 - Logic (Axiomatization)** → `constraint_engineering_agent`
+7. **Phase 7 - Quality (Evaluation & Validation)** → `ontology_validation_agent`, `reasoning_agent`
+8. **Phase 8 - Deployment (Implementation & Population)** → `rdf_generation_agent`, `deployment_agent`, `kg_builder_agent`
+9. **Phase 9 - Operation (Governance & Versioning)** → `governance_agent`, `documentation_agent`
 
-Set key via env:
+Conditional loop for HITL: validation can route back to canonicalization when `--human-feedback` is provided.
 
-```bash
-AZURE_LLM_API_KEY="<your key>"
-# or
-ANTHROPIC_AZURE_API_KEY="<your key>"
-```
+---
 
-Optional overrides:
+## Project Structure
 
-```bash
-AZURE_LLM_PROVIDER=anthropic_azure
-AZURE_LLM_ENDPOINT=https://ngs-rnd-oai-resource.services.ai.azure.com/anthropic
-AZURE_LLM_MODEL=claude-opus-4-6
-AZURE_LLM_API_VERSION=2024-12-01-preview
-AZURE_LLM_TEMPERATURE=0.1
-AZURE_LLM_MAX_TOKENS=2000
+```text
+ontology_pipeline/
+  agents/nodes.py
+  core/config.py
+  core/graph.py
+  core/llm.py
+  core/ontology.py
+  io/loaders.py
+  models/state.py
+  prompts/templates.py
+samples/
+  retail_order_to_cash/
+  telecom_fraud_detection/
+scripts/build_sample_metadata_excel.py
 ```
 
 ---
@@ -60,29 +62,36 @@ AZURE_LLM_MAX_TOKENS=2000
 
 ```bash
 python app.py \
-  --csv-dir ./data/csv \
-  --excel-metadata ./data/metadata.xlsx \
-  --sop-docs ./data/sop_1.txt ./data/sop_2.txt \
-  --xml-docs ./data/schema.xml \
-  --output-dir ./output
+  --csv-dir ./samples/retail_order_to_cash/csv \
+  --excel-metadata ./samples/retail_order_to_cash/metadata.xlsx \
+  --sop-docs ./samples/retail_order_to_cash/docs/sop_order_to_cash.txt \
+  --xml-docs ./samples/retail_order_to_cash/docs/order_schema.xml \
+  --output-dir ./output/retail
 ```
 
-Optional HITL loop:
+```bash
+python app.py \
+  --csv-dir ./samples/telecom_fraud_detection/csv \
+  --excel-metadata ./samples/telecom_fraud_detection/metadata.xlsx \
+  --sop-docs ./samples/telecom_fraud_detection/docs/sop_fraud_ops.txt \
+  --xml-docs ./samples/telecom_fraud_detection/docs/fraud_detection_schema.xml \
+  --output-dir ./output/telecom
+```
+
+If you only have metadata CSV, convert to Excel first:
 
 ```bash
-python app.py ... --human-feedback "Normalize Party/Customer naming"
+python scripts/build_sample_metadata_excel.py --domain-dir ./samples/retail_order_to_cash
+python scripts/build_sample_metadata_excel.py --domain-dir ./samples/telecom_fraud_detection
 ```
 
 ---
 
-## Outputs
+## Output Artifacts
 - `ontology.ttl`
 - `ontology.rdf`
 - `ontology.owl`
 - `ontology_documentation.json`
+- `deployment_report.json`
+- `governance_report.json`
 
----
-
-## Notes
-- The code is intentionally modular for enterprise extension (graph DB writers, SHACL validator, async workers, queue-based orchestration).
-- RDF/OWL serializations are generated with `rdflib` to align with W3C semantic web standards.

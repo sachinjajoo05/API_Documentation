@@ -1,0 +1,15 @@
+<fraudConfig>
+  <entities>
+    <entity name="Subscriber" pk="subscriber_id"/>
+    <entity name="CDREvent" pk="event_id"/>
+    <entity name="FraudAlert" pk="alert_id"/>
+  </entities>
+  <relationships>
+    <relationship name="generatesEvent" from="Subscriber" to="CDREvent" fk="subscriber_id"/>
+    <relationship name="triggersAlert" from="CDREvent" to="FraudAlert" fk="subscriber_id"/>
+  </relationships>
+  <riskThresholds>
+    <threshold type="InternationalBurst" high="0.90" medium="0.70"/>
+    <threshold type="SimSwapSuspected" high="0.85" medium="0.65"/>
+  </riskThresholds>
+</fraudConfig>

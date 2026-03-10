@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import hashlib
 import json
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict
 
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -17,8 +20,10 @@ from ontology_pipeline.prompts.templates import (
     INSTANCE_MAPPING_PROMPT,
     ONTOLOGY_DESIGN_PROMPT,
     REASONING_PROMPT,
+    REUSE_ANALYSIS_PROMPT,
     SCHEMA_UNDERSTANDING_PROMPT,
     SEMANTIC_EXTRACTION_PROMPT,
+    SPECIFICATION_PROMPT,
     VALIDATION_PROMPT,
 )
 
@@ -43,6 +48,36 @@ def _invoke_structured(state: PipelineState, system_text: str, user_prompt: str,
     model = get_chat_model(state["config"]["llm"])
     response = model.invoke([SystemMessage(content=system_text), HumanMessage(content=user_prompt)])
     return _safe_json(response.content if hasattr(response, "content") else str(response), default)
+
+
+def specification_agent(state: PipelineState) -> PipelineState:
+    input_summary = {
+        "csv_dir": state["input_paths"].get("csv_dir", ""),
+        "excel_metadata": state["input_paths"].get("excel_metadata", ""),
+        "sop_count": len(state["input_paths"].get("sop_docs", [])),
+        "xml_count": len(state["input_paths"].get("xml_docs", [])),
+    }
+    prompt = SPECIFICATION_PROMPT.format(input_summary=json.dumps(input_summary, indent=2))
+    state["specification"] = _invoke_structured(
+        state,
+        "Define ontology requirements and competency questions.",
+        prompt,
+        {"domain_scope": "", "competency_questions": []},
+    )
+    state.setdefault("checkpoints", []).append("specification_complete")
+    return state
+
+
+def reuse_analysis_agent(state: PipelineState) -> PipelineState:
+    prompt = REUSE_ANALYSIS_PROMPT.format(requirements_json=json.dumps(state.get("specification", {}), indent=2))
+    state["reuse_analysis"] = _invoke_structured(
+        state,
+        "Perform ontology reuse analysis; prefer standards before creating new concepts.",
+        prompt,
+        {"candidate_ontologies": [], "reuse_decisions": []},
+    )
+    state.setdefault("checkpoints", []).append("reuse_analysis_complete")
+    return state
 
 
 def ingestion_agent(state: PipelineState) -> PipelineState:
@@ -144,6 +179,40 @@ def rdf_generation_agent(state: PipelineState) -> PipelineState:
     return state
 
 
+def deployment_agent(state: PipelineState) -> PipelineState:
+    output_dir = Path(state["input_paths"].get("output_dir", "output"))
+    ttl_path = state.get("rdf_outputs", {}).get("ttl", "")
+    deployment = {
+        "target_triplestore": "GraphDB/Jena/Fuseki/Blazegraph (configure connector)",
+        "ready": bool(ttl_path),
+        "load_command_example": f"curl -X POST http://localhost:7200/repositories/enterprise/statements --data-binary @{ttl_path} -H 'Content-Type:text/turtle'" if ttl_path else "",
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    state["deployment_report"] = deployment
+    dump_json(deployment, str(output_dir / "deployment_report.json"))
+    state.setdefault("checkpoints", []).append("deployment_complete")
+    return state
+
+
+def governance_agent(state: PipelineState) -> PipelineState:
+    ontology_blob = json.dumps(state.get("ontology_model", {}), sort_keys=True).encode("utf-8")
+    version_hash = hashlib.sha256(ontology_blob).hexdigest()[:16]
+    gov = {
+        "ontology_version": f"v-{version_hash}",
+        "change_policy": [
+            "Re-run validation and reasoning on each source schema change",
+            "Approve canonical mapping changes via human review",
+            "Persist versioned artifacts in registry/object storage",
+        ],
+        "next_review_cycle_days": 30,
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+    }
+    state["governance_report"] = gov
+    dump_json(gov, f"{state['input_paths'].get('output_dir', 'output')}/governance_report.json")
+    state.setdefault("checkpoints", []).append("governance_complete")
+    return state
+
+
 def kg_builder_agent(state: PipelineState) -> PipelineState:
     summary = {
         "tables": len(state.get("dataframes", {})),
@@ -160,6 +229,8 @@ def kg_builder_agent(state: PipelineState) -> PipelineState:
 
 def documentation_agent(state: PipelineState) -> PipelineState:
     doc = {
+        "specification": state.get("specification", {}),
+        "reuse_analysis": state.get("reuse_analysis", {}),
         "profile": state.get("profiling_report", {}),
         "schema": state.get("schema_model", {}),
         "document_semantics": state.get("document_semantics", {}),
@@ -168,6 +239,8 @@ def documentation_agent(state: PipelineState) -> PipelineState:
         "constraints": state.get("ontology_constraints", {}),
         "validation": state.get("validation_report", {}),
         "reasoner": state.get("reasoner_report", {}),
+        "deployment": state.get("deployment_report", {}),
+        "governance": state.get("governance_report", {}),
         "kg_summary": state.get("kg_summary", {}),
     }
     state["ontology_documentation"] = doc

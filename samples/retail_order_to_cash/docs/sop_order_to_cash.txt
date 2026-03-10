@@ -1,0 +1,13 @@
+Retail Order-to-Cash SOP
+
+1. Sales order is created from Online, Store, or EDI channel.
+2. Credit check is performed for each customer before release.
+3. Pick-pack-ship starts only for approved orders.
+4. Invoice is generated immediately after shipment confirmation.
+5. Payment should be received before due date.
+6. If payment is overdue for more than 7 days, collections workflow starts.
+7. Orders with missing payment remain in PendingPayment state.
+
+Business rules:
+- Customer credit_limit must not be exceeded by open order value.
+- Enterprise customers require manager approval for discounts over 15%.

@@ -10,7 +10,7 @@ from ontology_pipeline.core.graph import build_pipeline_graph
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Enterprise Ontology Generation Pipeline")
     parser.add_argument("--csv-dir", required=True, help="Directory with CSV files")
-    parser.add_argument("--excel-metadata", required=True, help="Metadata Excel workbook")
+    parser.add_argument("--excel-metadata", default="", help="Metadata Excel workbook (optional but recommended)")
     parser.add_argument("--sop-docs", nargs="*", default=[], help="SOP text files")
     parser.add_argument("--xml-docs", nargs="*", default=[], help="XML files")
     parser.add_argument("--output-dir", default="output", help="Output directory")
